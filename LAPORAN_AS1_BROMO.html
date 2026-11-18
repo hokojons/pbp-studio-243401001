@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Laporan AS-1 - Kelompok Bromo</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      color: #222;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    h1 {
+      border-bottom: 2px solid #333;
+      padding-bottom: 10px;
+      margin-bottom: 5px;
+      color: #111;
+    }
+    .header-info {
+      margin-bottom: 30px;
+      background: #f8f9fa;
+      padding: 15px;
+      border-left: 4px solid #0056b3;
+      border-radius: 4px;
+    }
+    h2 {
+      margin-top: 35px;
+      color: #0056b3;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 6px;
+    }
+    h3 {
+      margin-top: 20px;
+      color: #333;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f3f5;
+      font-weight: 600;
+    }
+    code, pre {
+      background: #f4f4f4;
+      padding: 3px 6px;
+      border-radius: 3px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+    }
+    pre {
+      padding: 12px;
+      overflow-x: auto;
+      border: 1px solid #ddd;
+    }
+    .screenshot-box {
+      border: 2px dashed #bbb;
+      background: #fafafa;
+      padding: 25px;
+      text-align: center;
+      color: #666;
+      border-radius: 6px;
+      margin: 15px 0 25px 0;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .screenshot-box img {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #ccc;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-top: 10px;
+    }
+    @media print {
+      body {
+        margin: 20px auto;
+        max-width: 100%;
+      }
+      .screenshot-box {
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>AS-1: Backend Buatan Sendiri</h1>
+  <div class="header-info">
+    <p><strong>Mata Kuliah:</strong> IF24502 Pemrograman Berbasis Platform (2026.1) - Informatika UKDC</p>
+    <p><strong>Kelompok:</strong> Bromo</p>
+    <p><strong>Anggota:</strong></p>
+    <ul>
+      <li><strong>Rafael Valentino Patrick Tantokusumo</strong> (Pemegang: <code>/sparing</code> CRUD)</li>
+      <li><strong>Jeremy Christopher</strong> (Pemegang: <code>/sparing/{id}/permintaan</code>, <code>/ringkasan</code>)</li>
+    </ul>
+  </div>
+
+  <h2>1. Alamat Publik Backend & Dokumentasi</h2>
+  <ul>
+    <li><strong>Alamat Publik Backend:</strong> <code>https://&lt;url-render-anda&gt;.onrender.com</code></li>
+    <li><strong>Dokumentasi Interaktif (Swagger UI):</strong> <code>https://&lt;url-render-anda&gt;.onrender.com/docs</code></li>
+  </ul>
+  <p><em>Catatan: Server menggunakan platform hosting publik dengan HTTPS aktif sehingga kompatibel dengan Flutter web dan Android.</em></p>
+
+  <h2>2. Link Repository & Folder Backend</h2>
+  <ul>
+    <li><strong>Link Repository GitHub:</strong> <code>https://github.com/&lt;username&gt;/&lt;repo-name&gt;</code></li>
+    <li><strong>Folder Backend:</strong> <code>backend/</code> (link langsung: <code>https://github.com/&lt;username&gt;/&lt;repo-name&gt;/tree/main/backend</code>)</li>
+  </ul>
+
+  <h2>3. Tabel Endpoint</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 80px;">Metode</th>
+        <th style="width: 220px;">Alamat</th>
+        <th style="width: 110px;">Pemegang</th>
+        <th>Contoh Permintaan</th>
+        <th>Contoh Jawaban</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>GET</strong></td>
+        <td><code>/sparing</code></td>
+        <td>Rafael</td>
+        <td>Query: <code>?status=terbuka&olahraga=voli&cari=santai&urut=terbaru</code></td>
+        <td><code>200 OK</code><br><code>[{"id":1,"olahraga":"voli","judul":"Sparing voli putra santai","lokasi":"GOR Kertajaya","jadwal":"2026-11-22 16:00","level":"pemula","status":"terbuka","dibuat_pada":"...","diubah_pada":"..."}]</code></td>
+      </tr>
+      <tr>
+        <td><strong>GET</strong></td>
+        <td><code>/sparing/{id}</code></td>
+        <td>Rafael</td>
+        <td>Path: <code>id = 1</code></td>
+        <td><code>200 OK</code><br><code>{"id":1,"olahraga":"voli","judul":"Sparing voli putra santai",...,"permintaan":[{"id":1,"sparing_id":1,"nama_tim":"Tim Garuda","kontak":"0812...","pesan":"...","dibuat_pada":"..."}]}</code></td>
+      </tr>
+      <tr>
+        <td><strong>POST</strong></td>
+        <td><code>/sparing</code></td>
+        <td>Rafael</td>
+        <td><code>{"olahraga":"voli","judul":"Sparing sore","lokasi":"GOR UKDC","jadwal":"2026-11-25 16:00","level":"pemula","status":"terbuka"}</code></td>
+        <td><code>201 Created</code><br><code>{"id":7,"olahraga":"voli","judul":"Sparing sore","lokasi":"GOR UKDC","jadwal":"2026-11-25 16:00","level":"pemula","status":"terbuka","dibuat_pada":"...","diubah_pada":"..."}</code></td>
+      </tr>
+      <tr>
+        <td><strong>PUT</strong></td>
+        <td><code>/sparing/{id}</code></td>
+        <td>Rafael</td>
+        <td>Path: <code>id = 1</code><br>Body: <code>{"olahraga":"voli","judul":"Sparing (Update)","lokasi":"GOR Dharma","jadwal":"2026-11-22 17:00","level":"menengah","status":"penuh"}</code></td>
+        <td><code>200 OK</code><br><code>{"id":1,"olahraga":"voli","judul":"Sparing (Update)","lokasi":"GOR Dharma","jadwal":"2026-11-22 17:00","level":"menengah","status":"penuh","dibuat_pada":"...","diubah_pada":"..."}</code></td>
+      </tr>
+      <tr>
+        <td><strong>DELETE</strong></td>
+        <td><code>/sparing/{id}</code></td>
+        <td>Rafael</td>
+        <td>Path: <code>id = 1</code></td>
+        <td><code>200 OK</code><br><code>{"pesan":"Sparing dihapus","data":{"id":1,"judul":"Sparing voli putra santai",...}}</code></td>
+      </tr>
+      <tr>
+        <td><strong>GET</strong></td>
+        <td><code>/sparing/{id}/permintaan</code></td>
+        <td>Jeremy</td>
+        <td>Path: <code>id = 2</code></td>
+        <td><code>200 OK</code><br><code>[{"id":3,"sparing_id":2,"nama_tim":"Basket Arek Suroboyo","kontak":"0857...","pesan":"Siap 3x3","dibuat_pada":"..."}]</code></td>
+      </tr>
+      <tr>
+        <td><strong>POST</strong></td>
+        <td><code>/sparing/{id}/permintaan</code></td>
+        <td>Jeremy</td>
+        <td>Path: <code>id = 2</code><br>Body: <code>{"nama_tim":"Thunder","kontak":"08123456789","pesan":"Siap main"}</code></td>
+        <td><code>201 Created</code><br><code>{"id":6,"sparing_id":2,"nama_tim":"Thunder","kontak":"08123456789","pesan":"Siap main","dibuat_pada":"..."}</code></td>
+      </tr>
+      <tr>
+        <td><strong>GET</strong></td>
+        <td><code>/ringkasan</code></td>
+        <td>Jeremy</td>
+        <td><em>(Tanpa parameter)</em></td>
+        <td><code>200 OK</code><br><code>{"total":6,"per_status":{"terbuka":3,"penuh":1,"selesai":2},"dibuat_pekan_ini":4}</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>4. Screenshot Pengujian Setiap Endpoint</h2>
+
+  <h3>A. Pemegang: Rafael</h3>
+  <p><strong>1. GET /sparing (200 OK)</strong></p>
+  <div class="screenshot-box">
+    <span>[ Tempelkan Screenshot GET /sparing di sini ]</span>
+  </div>
+
+  <p><strong>2. GET /sparing/{id} (200 OK - Detail & Relasi Permintaan)</strong></p>
+  <div class="screenshot-box">
+    <span>[ Tempelkan Screenshot GET /sparing/{id} di sini ]</span>
+  </div>
+
+  <p><strong>3. POST /sparing (201 Created)</strong></p>
+  <div class="screenshot-box">
+    <span>[ Tempelkan Screenshot POST /sparing di sini ]</span>
+  </div>
+
+  <p><strong>4. PUT /sparing/{id} (200 OK)</strong></p>
+  <div class="screenshot-box">
+    <span>[ Tempelkan Screenshot PUT /sparing/{id} di sini ]</span>
+  </div>
+
+  <p><strong>5. DELETE /sparing/{id} (200 OK)</strong></p>
+  <div class="screenshot-box">
+    <span>[ Tempelkan Screenshot DELETE /sparing/{id} di sini ]</span>
+  </div>
+
+  <h3>B. Pemegang: Jeremy</h3>
+  <p><strong>6. GET /sparing/{id}/permintaan (200 OK - Terurut Terbaru)</strong></p>
+  <div class="screenshot-box">
+    <span>[ Tempelkan Screenshot GET /sparing/{id}/permintaan di sini ]</span>
+  </div>
+
+  <p><strong>7. POST /sparing/{id}/permintaan (201 Created)</strong></p>
+  <div class="screenshot-box">
+    <span>[ Tempelkan Screenshot POST /sparing/{id}/permintaan di sini ]</span>
+  </div>
+
+  <p><strong>8. GET /ringkasan (200 OK)</strong></p>
+  <div class="screenshot-box">
+    <span>[ Tempelkan Screenshot GET /ringkasan di sini ]</span>
+  </div>
+
+  <h3>C. Respon Error / Gagal</h3>
+  <p><strong>9. Respon 404 Not Found (Data Tidak Ada, misal GET /sparing/999)</strong></p>
+  <div class="screenshot-box">
+    <span>[ Tempelkan Screenshot Respon 404 di sini ]</span>
+  </div>
+
+  <p><strong>10. Respon 422 Unprocessable Entity (Validasi Kosong / Salah Jenis)</strong></p>
+  <div class="screenshot-box">
+    <span>[ Tempelkan Screenshot Respon 422 di sini ]</span>
+  </div>
+
+  <h2>5. Perintah Menjalankan Backend, Mengisi Data Contoh, dan Menjalankan Tes</h2>
+  <pre><code># Menjalankan Backend:
+uvicorn main:app --reload
+
+# Mengisi Data Contoh:
+python seed.py
+
+# Menjalankan Tes:
+pytest</code></pre>
+
+  <h2>6. Screenshot Hasil Tes Otomatis</h2>
+  <p>Seluruh 19 automated tests lulus (100% passed):</p>
+  <div class="screenshot-box">
+    <span>[ Tempelkan Screenshot Terminal "19 passed, 1 warning in 1.30s" di sini ]</span>
+  </div>
+
+  <h2>7. Paragraf Pemakaian AI</h2>
+  <p>Dalam pengerjaan tugas AS-1 ini, kami memanfaatkan asisten AI (Google Antigravity / Gemini) untuk membantu perancangan struktur dasar backend Python dengan framework FastAPI. AI digunakan untuk membantu penyusunan skema data menggunakan Pydantic Enum dan Field constraints, penataan database SQLite relasional yang mendukung <em>cascade delete</em> pada foreign key, penulisan script pengisi data contoh (<code>seed.py</code>), serta implementasi 19 automated test suite menggunakan <code>pytest</code> untuk memastikan penanganan status kode 200, 201, 404, dan 422 berjalan akurat. Seluruh kode hasil bantuan telah diuji, dimengerti, dan siap dipertanggungjawabkan dalam sesi verifikasi lisan oleh masing-masing pemegang endpoint.</p>
+
+</body>
+</html>
+
