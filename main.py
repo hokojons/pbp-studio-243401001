@@ -1,9 +1,4 @@
-"""Backend aplikasi pencari teman sparing voli & basket (Kelompok Bromo).
 
-Pemegang endpoint:
-  - Rafael  : /sparing (GET daftar, GET detail, POST, PUT, DELETE)
-  - Jeremy  : /sparing/{id}/permintaan (GET, POST) dan /ringkasan
-"""
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -16,8 +11,7 @@ from schemas import Olahraga, PermintaanIn, SparingIn, Status, Urut
 
 app = FastAPI(title="Backend Sparing Bromo")
 
-# Boleh dari semua asal (Flutter web di Chrome port-nya berubah-ubah).
-# Aman karena proyek ini tanpa login.
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -41,7 +35,7 @@ def daftar_permintaan(conn: sqlite3.Connection, sparing_id: int) -> list:
     return [dict(r) for r in rows]
 
 
-# ---------------------------------------------------------------- Rafael ---
+
 @app.get("/sparing")
 def list_sparing(
     status: Optional[Status] = None,
@@ -106,7 +100,7 @@ def hapus_sparing(sparing_id: int, conn: sqlite3.Connection = Depends(db)):
     return {"pesan": "Sparing dihapus", "data": data}
 
 
-# ---------------------------------------------------------------- Jeremy ---
+
 @app.get("/sparing/{sparing_id}/permintaan")
 def list_permintaan(sparing_id: int, conn: sqlite3.Connection = Depends(db)):
     cari_sparing(conn, sparing_id)
