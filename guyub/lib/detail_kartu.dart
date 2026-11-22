@@ -34,14 +34,25 @@ class DetailKartu extends StatelessWidget {
             Text('Poin: ${item.poin}'),
             Text('Penanggung jawab: ${item.penanggungJawab ?? 'belum ada'}'),
             Text('Status: ${item.status}'),
+            // A4: ganti null.
+            // B1: tombol Selesai ditulis di sini.
             if (berikutnya != null)
               FilledButton(
                 onPressed: () => context.read<PapanModel>().ubahStatus(
                   item.kode,
                   berikutnya,
-                ), // A4: ganti null.
+                ),
                 child: Text('Pindah ke $berikutnya'),
               ),
+            // B1: tombol Selesai ditulis di sini.
+            OutlinedButton(
+              onPressed: () {
+                context.read<PapanModel>().ubahStatus(item.kode, 'Done');
+                Navigator.pop(context, true);
+              },
+              child: const Text('Selesai'),
+            ),
+
             // B1: tombol Selesai ditulis di sini.
           ],
         ),
