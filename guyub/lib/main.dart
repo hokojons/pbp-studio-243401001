@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 
 import 'package:provider/provider.dart';
-
+import 'detail_kartu.dart';
 import 'isi_papan.dart';
 import 'papan_model.dart';
 
@@ -137,15 +137,20 @@ class DaftarKartu extends StatelessWidget {
       itemCount: items.length,
       itemBuilder: (context, i) {
         final item = items[i];
-        return ListTile(
+               return ListTile(
           title: Text(item.judul),
           subtitle: Text(
             '${item.kode} · ${item.penanggungJawab ?? 'belum ada penanggung jawab'}',
           ),
           trailing: Text(item.status),
-          // A3: onTap ditulis di sini.
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => DetailKartu(item: item),
+              ),
+            );
+          },
         );
-      },
-    );
-  }
+         }
 }
