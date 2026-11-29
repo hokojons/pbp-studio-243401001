@@ -6,9 +6,9 @@ import 'package:provider/provider.dart';
 
 import 'detail_kartu.dart';
 import 'isi_papan.dart';
+import 'nama_saya.dart';
 import 'papan_model.dart';
 
-// A1: bungkus MaterialApp di sini.
 void main() {
   runApp(
     ChangeNotifierProvider(
@@ -18,13 +18,12 @@ void main() {
   );
 }
 
-// Class ItemBacklog
 class ItemBacklog {
   final String kode;
   final String judul;
   final String jenis;
   final int poin;
-  String status; // Bisa berubah, dipakai di A4.
+  String status;
   final String? penanggungJawab;
 
   ItemBacklog(
@@ -36,7 +35,6 @@ class ItemBacklog {
     this.penanggungJawab,
   );
 
-  // Nama di server (penanggung_jawab) boleh berbeda dari nama field di Dart.
   factory ItemBacklog.fromJson(Map<String, dynamic> json) {
     return ItemBacklog(
       json['kode'],
@@ -49,7 +47,6 @@ class ItemBacklog {
   }
 }
 
-// A2: FutureBuilder diganti dengan data dari PapanModel.
 class LayarPapan extends StatefulWidget {
   const LayarPapan({super.key});
 
@@ -58,7 +55,6 @@ class LayarPapan extends StatefulWidget {
 }
 
 class _LayarPapanState extends State<LayarPapan> {
-  // Form kartu baru, lalu pesan menurut kode status.
   Future<void> bukaFormTambah() async {
     final judul = TextEditingController();
     final poin = TextEditingController();
@@ -113,10 +109,58 @@ class _LayarPapanState extends State<LayarPapan> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pesan)));
   }
 
+  Future<void> bukaFormNama() async {
+    final namaAwal = await bacaNama() ?? '';
+    if (!mounted) return;
+    final controller = TextEditingController(text: namaAwal);
+    final simpan = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Nama saya'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(labelText: 'Nama'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+    if (simpan != true) return;
+    final nama = controller.text.trim();
+    if (nama.isEmpty) return;
+    await simpanNama(nama);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Nama disimpan: $nama')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Guyub')),
+      appBar: AppBar(
+        title: const Text('Guyub'),
+        actions: [
+          IconButton(
+            onPressed: bukaFormNama,
+            tooltip: 'Nama saya',
+            icon: const Icon(Icons.person),
+          ),
+          IconButton(
+            onPressed: context.read<PapanModel>().muat,
+            tooltip: 'Muat ulang dari server',
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
       body: IsiPapan(papan: context.watch<PapanModel>()),
       floatingActionButton: FloatingActionButton(
         onPressed: bukaFormTambah,

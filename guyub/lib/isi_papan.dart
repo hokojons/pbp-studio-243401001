@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'main.dart';
 import 'papan_model.dart';
 
-// Isi layar papan: memuat, error, atau daftar kartu.
 class IsiPapan extends StatelessWidget {
   const IsiPapan({super.key, required this.papan});
 
