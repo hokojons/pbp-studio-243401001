@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Build rilis butuh izin ini; manifest debug dan profile sudah punya sendiri. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Guyub"
         android:name="${applicationName}"
