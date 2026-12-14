@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:guyub/kartu_backlog.dart';
 
 import 'bantu.dart';
 
@@ -12,14 +12,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Kartu dua'));
       await tester.pumpAndSettle();
-      ListTile tile(String judul) =>
-          tester.widget(find.widgetWithText(ListTile, judul));
-      expect(tile('Kartu dua').selected, isTrue);
-      expect(tile('Kartu satu').selected, isFalse);
+      KartuBacklog tile(String judul) =>
+          tester.widget(find.widgetWithText(KartuBacklog, judul));
+      expect(tile('Kartu dua').terpilih, isTrue);
+      expect(tile('Kartu satu').terpilih, isFalse);
 
       await tester.tap(find.byTooltip('Muat ulang dari server'));
       await tester.pumpAndSettle();
-      expect(tile('Kartu dua').selected, isTrue);
+      expect(tile('Kartu dua').terpilih, isTrue);
       expect(find.text('Kode: G-2'), findsOneWidget);
     },
   );
