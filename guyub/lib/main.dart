@@ -13,7 +13,7 @@ void main() {
   runApp(
     ChangeNotifierProvider(
       create: (context) => PapanModel()..muat(),
-      child: const MaterialApp(home: LayarPapan()),
+      child: const MaterialApp(title: 'Guyub', home: LayarPapan()),
     ),
   );
 }
