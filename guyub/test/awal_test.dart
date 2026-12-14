@@ -30,7 +30,9 @@ void main() {
     final papan = PapanModel(ambil: ambilContoh);
     await papan.muat();
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: IsiPapan(papan: papan))),
+      MaterialApp(
+        home: Scaffold(body: IsiPapan(papan: papan)),
+      ),
     );
     expect(find.text('Halaman menu roti'), findsOneWidget);
   });

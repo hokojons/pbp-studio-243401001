@@ -9,6 +9,7 @@ typedef AmbilItem = Future<List<ItemBacklog>> Function();
 typedef KirimStatus = Future<int> Function(String kode, String status);
 typedef KirimNama = Future<int> Function(String kode, String nama);
 
+// Data papan disimpan di sini supaya bisa dipakai beberapa layar.
 class PapanModel extends ChangeNotifier {
   PapanModel({
     this.ambil = ambilSemuaItem,
@@ -23,6 +24,22 @@ class PapanModel extends ChangeNotifier {
   List<ItemBacklog> _items = [];
   bool _sedangMuat = false;
   String? _pesanError;
+
+  // Kartu yang dibuka di panel kanan (layar lebar). Disimpan kodenya, bukan objeknya,
+  // karena muat() mengganti semua objek ItemBacklog.
+  String? _kodeTerpilih;
+  String? get kodeTerpilih => _kodeTerpilih;
+  ItemBacklog? get terpilih {
+    for (final item in _items) {
+      if (item.kode == _kodeTerpilih) return item;
+    }
+    return null;
+  }
+
+  void pilih(String? kode) {
+    _kodeTerpilih = kode;
+    notifyListeners();
+  }
 
   List<ItemBacklog> get items => _items;
   bool get sedangMuat => _sedangMuat;
@@ -43,6 +60,7 @@ class PapanModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Server dulu, baru layar. Hasilnya pesan error, atau null bila berhasil.
   Future<String?> ubahStatus(String kode, String statusBaru) async {
     try {
       final kodeJawaban = await kirim(kode, statusBaru);
@@ -56,6 +74,7 @@ class PapanModel extends ChangeNotifier {
     return null;
   }
 
+  // Penanggung jawab disimpan di server, lalu papan dimuat ulang dari server.
   Future<String?> pegangKartu(String kode, String nama) async {
     try {
       final kodeJawaban = await kirimNama(kode, nama);

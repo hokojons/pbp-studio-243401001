@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-
-import 'api.dart';
-
 import 'package:provider/provider.dart';
 
+import 'api.dart';
 import 'detail_kartu.dart';
 import 'isi_papan.dart';
 import 'nama_saya.dart';
 import 'papan_model.dart';
+
+const lebarDuaPanel = 840.0;
 
 void main() {
   runApp(
@@ -18,12 +18,13 @@ void main() {
   );
 }
 
+// Class ItemBacklog
 class ItemBacklog {
   final String kode;
   final String judul;
   final String jenis;
   final int poin;
-  String status;
+  String status; // Bisa berubah, dipakai di A4.
   final String? penanggungJawab;
 
   ItemBacklog(
@@ -35,6 +36,7 @@ class ItemBacklog {
     this.penanggungJawab,
   );
 
+  // Nama di server (penanggung_jawab) boleh berbeda dari nama field di Dart.
   factory ItemBacklog.fromJson(Map<String, dynamic> json) {
     return ItemBacklog(
       json['kode'],
@@ -55,6 +57,7 @@ class LayarPapan extends StatefulWidget {
 }
 
 class _LayarPapanState extends State<LayarPapan> {
+  // Form kartu baru, lalu pesan menurut kode status.
   Future<void> bukaFormTambah() async {
     final judul = TextEditingController();
     final poin = TextEditingController();
@@ -109,18 +112,15 @@ class _LayarPapanState extends State<LayarPapan> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pesan)));
   }
 
+  // Nama disimpan dengan shared_preferences, lalu dipakai tombol Saya kerjakan.
   Future<void> bukaFormNama() async {
-    final namaAwal = await bacaNama() ?? '';
+    final nama = TextEditingController(text: await bacaNama() ?? '');
     if (!mounted) return;
-    final controller = TextEditingController(text: namaAwal);
     final simpan = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Nama saya'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(labelText: 'Nama'),
-        ),
+        title: const Text('Nama Anda'),
+        content: TextField(controller: nama),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -133,13 +133,11 @@ class _LayarPapanState extends State<LayarPapan> {
         ],
       ),
     );
-    if (simpan != true) return;
-    final nama = controller.text.trim();
-    if (nama.isEmpty) return;
-    await simpanNama(nama);
+    if (simpan != true || nama.text.trim().isEmpty) return;
+    await simpanNama(nama.text.trim());
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Nama disimpan: $nama')),
+      SnackBar(content: Text('Nama disimpan: ${nama.text.trim()}')),
     );
   }
 
@@ -151,7 +149,7 @@ class _LayarPapanState extends State<LayarPapan> {
         actions: [
           IconButton(
             onPressed: bukaFormNama,
-            tooltip: 'Nama saya',
+            tooltip: 'Nama Anda',
             icon: const Icon(Icons.person),
           ),
           IconButton(
@@ -161,7 +159,39 @@ class _LayarPapanState extends State<LayarPapan> {
           ),
         ],
       ),
-      body: IsiPapan(papan: context.watch<PapanModel>()),
+      // Lebar 840 ke atas: daftar di kiri, detail di kanan (breakpoint expanded Material 3).
+      body: LayoutBuilder(
+        builder: (context, ukuran) {
+          final papan = context.watch<PapanModel>();
+          if (ukuran.maxWidth < 600) return IsiPapan(papan: papan);
+          // B1, 600-839 (tablet): satu kolom, tetapi tidak melebar penuh supaya mudah dibaca.
+          if (ukuran.maxWidth < lebarDuaPanel) {
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: IsiPapan(papan: papan),
+              ),
+            );
+          }
+          // Di layar lebar, mengetuk kartu mengganti isi panel kanan, bukan membuka halaman.
+          return Row(
+            children: [
+              Expanded(flex: 2, child: IsiPapan(papan: papan, lebar: true)),
+              const VerticalDivider(width: 1),
+              Expanded(
+                flex: 3,
+                child: papan.terpilih == null
+                    ? const Center(child: Text('Pilih satu kartu'))
+                    : IsiDetail(
+                        key: ValueKey(papan.kodeTerpilih),
+                        item: papan.terpilih!,
+                        diPanel: true,
+                      ),
+              ),
+            ],
+          );
+        },
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: bukaFormTambah,
         tooltip: 'Tambah kartu',
@@ -172,9 +202,12 @@ class _LayarPapanState extends State<LayarPapan> {
 }
 
 class DaftarKartu extends StatelessWidget {
-  const DaftarKartu({super.key, required this.items});
+  const DaftarKartu({super.key, required this.items, this.lebar = false});
 
   final List<ItemBacklog> items;
+
+  // true di layar lebar: ketukan memilih kartu untuk panel kanan.
+  final bool lebar;
 
   @override
   Widget build(BuildContext context) {
@@ -183,12 +216,19 @@ class DaftarKartu extends StatelessWidget {
       itemBuilder: (context, i) {
         final item = items[i];
         return ListTile(
+          // B2: kartu yang sedang dibuka di panel kanan ditandai.
+          selected:
+              lebar && item.kode == context.watch<PapanModel>().kodeTerpilih,
           title: Text(item.judul),
           subtitle: Text(
             '${item.kode} · ${item.penanggungJawab ?? 'belum ada penanggung jawab'}',
           ),
           trailing: Text(item.status),
           onTap: () async {
+            if (lebar) {
+              context.read<PapanModel>().pilih(item.kode);
+              return;
+            }
             final selesai = await Navigator.push<bool>(
               context,
               MaterialPageRoute(builder: (context) => DetailKartu(item: item)),
